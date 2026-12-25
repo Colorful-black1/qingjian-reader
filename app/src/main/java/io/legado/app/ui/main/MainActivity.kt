@@ -39,7 +39,6 @@ import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.storage.Backup
 import io.legado.app.help.update.AppUpdate
-import io.legado.app.help.update.isIgnoredAppUpdate
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.service.BaseReadAloudService
@@ -103,6 +102,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     private val fragmentMap = hashMapOf<Int, Fragment>()
     private var bottomMenuCount = 3
     private val EXIT_INTERVAL = 2000L
+    private val AUTO_UPDATE_CHECK_INTERVAL = 24 * 60 * 60 * 1000L
     private val realPositions = arrayOf(idHome, idBookshelf, idMy)
     private val menuIdToSlot = linkedMapOf(
         R.id.menu_home to "home",
@@ -152,6 +152,8 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             if (!privacyPolicy()) return@launch
             //版本更新
             upVersion()
+            //自动检查 GitHub Release 更新（最长每 24 小时一次）
+            autoCheckAppUpdate()
             //设置本地密码（青简不启用本地密码，保持无锁纯净体验）
             //setLocalPassword()
             //青简：不弹出 Legado 崩溃上报提示
@@ -194,6 +196,32 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
         ) {
             scheduleSourceSharePassphraseRead(500)
         }
+    }
+
+    /**
+     * 启动时静默检查 GitHub 最新 Release；最长 24 小时检查一次。
+     * 失败不打扰用户；发现新版本且未忽略时展示更新弹窗。
+     */
+    private fun autoCheckAppUpdate() {
+        val now = System.currentTimeMillis()
+        if (now - LocalConfig.lastCheckUpdate < AUTO_UPDATE_CHECK_INTERVAL) return
+        LocalConfig.lastCheckUpdate = now
+        AppUpdate.gitHubUpdate.check(lifecycleScope)
+            .onSuccess { updateInfo ->
+                if (isFinishing || isDestroyed || supportFragmentManager.isStateSaved) {
+                    return@onSuccess
+                }
+                if (AppUpdate.isIgnoredVersion(updateInfo.versionName, LocalConfig.ignoreUpdateVersion)) {
+                    return@onSuccess
+                }
+                if (supportFragmentManager.findFragmentByTag(UpdateDialog::class.java.simpleName) != null) {
+                    return@onSuccess
+                }
+                showDialogFragment(UpdateDialog(updateInfo))
+            }
+            .onError {
+                // 自动检查失败静默忽略
+            }
     }
 
     override fun onPause() {

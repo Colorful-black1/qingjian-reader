@@ -9,26 +9,21 @@ object AppUpdate {
         AppUpdateGitHub
     }
 
-    fun checkBeta(scope: CoroutineScope): Coroutine<UpdateInfo> =
-        AppUpdateGitHub.checkBeta(scope)
+    fun isIgnoredVersion(versionName: String, ignoredVersion: String?): Boolean =
+        versionName == ignoredVersion
 
     data class UpdateInfo(
-        val tagName: String,
+        val versionName: String,
         val updateLog: String,
         val downloadUrl: String,
         val fileName: String,
-        val backupDownloadUrl: String? = null,
-        val mirrorDownloadUrl: String? = null,
-        val alternateMirrorDownloadUrl: String? = null,
         val size: Long = 0L,
         val createdAt: Long = 0L,
-        val isBeta: Boolean = false
+        val htmlUrl: String = ""
     )
 
     interface AppUpdateInterface {
-
         fun check(scope: CoroutineScope): Coroutine<UpdateInfo>
-
     }
 
 }

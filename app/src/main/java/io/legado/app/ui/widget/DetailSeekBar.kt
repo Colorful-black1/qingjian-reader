@@ -87,6 +87,16 @@ class DetailSeekBar @JvmOverloads constructor(
         binding.seekBar.setOnSeekBarChangeListener(this)
     }
 
+    fun setControlsEnabled(enabled: Boolean) {
+        binding.seekBar.isEnabled = enabled
+        binding.ivSeekPlus.isEnabled = enabled
+        binding.ivSeekReduce.isEnabled = enabled
+        val alpha = if (enabled) 1f else 0.35f
+        binding.seekBar.alpha = alpha
+        binding.ivSeekPlus.alpha = alpha
+        binding.ivSeekReduce.alpha = alpha
+    }
+
     fun setAdjustButtonSize(size: Int, iconSize: Int = size) {
         stopRepeating()
         listOf(binding.ivSeekPlus, binding.ivSeekReduce).forEach { button ->

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
+import io.legado.app.BuildConfig
 import io.legado.app.R
 import io.legado.app.base.BaseFragment
 import io.legado.app.databinding.FragmentMyBinding
@@ -11,6 +12,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.help.config.ThemeConfig
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.ui.about.ReadRecordActivity
+import io.legado.app.ui.about.checkAppUpdate
 import io.legado.app.ui.book.bookmark.AllBookmarkActivity
 import io.legado.app.ui.book.source.manage.BookSourceActivity
 import io.legado.app.ui.config.ConfigActivity
@@ -57,17 +59,25 @@ class MyFragment() : BaseFragment(R.layout.fragment_my), MainFragmentInterface {
             }
         }
         binding.llClearCache.setOnClickListener { confirmClearCache() }
+        binding.tvVersion.text = getString(R.string.version_name, BuildConfig.VERSION_NAME)
+        binding.llCheckUpdate.setOnClickListener { checkAppUpdate() }
         binding.llDarkMode.setOnClickListener { binding.swDark.toggle() }
-        binding.swDark.setOnCheckedChangeListener { _, isChecked ->
-            if (updatingSwitch) return@setOnCheckedChangeListener
-            AppConfig.isNightTheme = isChecked
-            ThemeConfig.applyDayNight(requireContext())
-        }
         binding.llShare.setOnClickListener {
             requireContext().share(
                 getString(R.string.app_share_description),
                 getString(R.string.app_name)
             )
+        }
+        updateDarkSwitch()
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        // 视图状态恢复可能会改写开关状态，监听需在恢复完成后注册，避免误把主题切回旧状态。
+        binding.swDark.setOnCheckedChangeListener { _, isChecked ->
+            if (updatingSwitch) return@setOnCheckedChangeListener
+            AppConfig.isNightTheme = isChecked
+            ThemeConfig.applyDayNight(requireContext())
         }
         updateDarkSwitch()
     }

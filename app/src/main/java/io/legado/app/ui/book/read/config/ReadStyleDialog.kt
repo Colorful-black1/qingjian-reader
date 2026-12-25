@@ -1,6 +1,7 @@
 package io.legado.app.ui.book.read.config
 
 import android.content.DialogInterface
+import android.graphics.PorterDuff
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -22,6 +23,7 @@ import io.legado.app.lib.dialogs.selector
 import io.legado.app.lib.eink.IReaderPageTurnEffect
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
+import io.legado.app.lib.theme.buttonDisabledColor
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.model.ReadBook
 import io.legado.app.ui.book.read.ReadBookActivity
@@ -74,6 +76,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
         ReadBookConfig.save()
+        callBack?.readBrightness?.apply()
         (activity as ReadBookActivity).bottomDialog--
     }
 
@@ -93,6 +96,7 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
         }
         dsbLineSize.valueFormat = { lineSpacingDisplayValue(it) }
         dsbParagraphSpacing.valueFormat = { (it / 10f).toString() }
+        dsbBrightness.valueFormat = { "${it * 100 / 255}%" }
         styleAdapter = StyleAdapter()
         rvStyle.adapter = styleAdapter
         styleAdapter.addFooterView {
@@ -112,11 +116,35 @@ class ReadStyleDialog : BaseDialogFragment(R.layout.dialog_read_book_style),
 
     private fun initData() {
         binding.cbShareLayout.isChecked = ReadBookConfig.shareLayout
+        binding.dsbBrightness.progress = AppConfig.readBrightness
+        upBrightnessView()
         upView()
         styleAdapter.setItems(ReadBookConfig.configList)
     }
 
+    private fun upBrightnessView() = binding.run {
+        val controller = callBack?.readBrightness
+        val auto = controller?.isAuto() ?: true
+        dsbBrightness.setControlsEnabled(!auto)
+        val context = requireContext()
+        ivBrightnessAuto.setColorFilter(
+            if (auto) context.accentColor else context.buttonDisabledColor,
+            PorterDuff.Mode.SRC_IN
+        )
+    }
+
     private fun initViewEvent() = binding.run {
+        dsbBrightness.onDragging = { progress ->
+            callBack?.readBrightness?.preview(progress)
+        }
+        dsbBrightness.onChanged = { progress ->
+            callBack?.readBrightness?.save(progress)
+        }
+        ivBrightnessAuto.setOnClickListener {
+            val controller = callBack?.readBrightness ?: return@setOnClickListener
+            controller.setAuto(!controller.isAuto())
+            upBrightnessView()
+        }
         rbIreaderAnim.setOnClickListener { showNativePageTurnConfig() }
         chineseConverter.onChanged {
             ChineseUtils.unLoad(*TransType.entries.toTypedArray())

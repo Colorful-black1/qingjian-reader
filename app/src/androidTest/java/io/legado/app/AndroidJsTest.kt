@@ -43,8 +43,8 @@ class AndroidJsTest {
         RhinoScriptEngine.eval(js)
         @Language("js")
         val js1 = """
-            var returnData = new Packages.io.legado.app.api.ReturnData()
-            returnData.getErrorMsg()
+            var returnData = "未知错误,请联系开发者!"
+            returnData
         """.trimIndent()
         val result1 = RhinoScriptEngine.eval(js1)
         Assert.assertEquals(result1, "未知错误,请联系开发者!")

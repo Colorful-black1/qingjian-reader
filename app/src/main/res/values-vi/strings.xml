@@ -90,9 +90,6 @@
     <string name="import_books_count">Tổng cộng %s tệp văn bản</string>
     <string name="is_loading">Đang tải…</string>
     <string name="retry">Thử lại</string>
-    <string name="web_service">Dịch vụ web</string>
-    <string name="web_service_desc">Chỉnh sửa nguồn và đọc sách qua web</string>
-    <string name="web_edit_source">Chỉnh sửa nguồn sách trên web</string>
     <string name="offline_cache">Bộ đệm ngoại tuyến</string>
     <string name="offline_cache_t">Bộ đệm ngoại tuyến</string>
     <string name="offline_cache_s">Lưu trữ các chương đã chọn vào bộ nhớ đệm</string>
@@ -205,7 +202,6 @@
     <string name="img_cover">Bìa</string>
     <string name="book">Sách</string>
     <string name="volume_key_page">Phím âm lượng lật trang</string>
-    <string name="mouse_wheel_page">Con lăn chuột lật trang</string>
     <string name="click_turn_page">Chạm màn hình lật trang</string>
     <string name="page_anim">Hiệu ứng lật trang</string>
     <string name="book_page_anim">Hiệu ứng lật trang (sách này)</string>
@@ -553,9 +549,6 @@
 
     <string name="e_ink_mode">Chế độ E-Ink</string>
     <string name="e_ink_mode_detail">Xóa hoạt ảnh và tối ưu hóa trải nghiệm sử dụng sách E-paper</string>
-    <string name="web_menu">Dịch vụ web</string>
-    <string name="web_port_title">Cổng web</string>
-    <string name="web_port_summary">Cổng hiện tại %s</string>
     <string name="qr_share">Chia sẻ mã QR</string>
     <string name="str_share">Chia sẻ chuỗi</string>
     <string name="wifi_share">Chia sẻ Wifi</string>
@@ -630,9 +623,6 @@
     <string name="to_backstage">Nền</string>
     <string name="importing">Đang nhập</string>
     <string name="exporting">Đang xuất</string>
-    <string name="custom_page_key">Đặt nút lật trang</string>
-    <string name="prev_page_key">Nút trang trước</string>
-    <string name="next_page_key">Nút trang sau</string>
     <string name="no_group">Chưa nhóm</string>
     <string name="prev_sentence">Câu trước</string>
     <string name="next_sentence">Câu sau</string>
@@ -777,7 +767,6 @@
     <string name="accent_text_diff">Cần có sự khác biệt giữa màu nhấn và màu chữ</string>
     <string name="wrong_format">Sai định dạng</string>
     <string name="error">Lỗi</string>
-    <string name="show_brightness_view">Hiển thị widget độ sáng</string>
     <string name="language">Ngôn ngữ</string>
     <string name="import_rss_source">Nhập nguồn RSS</string>
     <string name="donate_summary">Sự ủng hộ của bạn làm cho ứng dụng này tốt hơn</string>
@@ -802,7 +791,6 @@
     <string name="search_content">Tìm kiếm nội dung</string>
     <string name="rss_source_empty">Hiện tại trống!</string>
     <string name="explore_empty">Hiện tại trống!</string>
-    <string name="page_key_set_help">Tập trung vào hộp nhập và nhấn một phím vật lý sẽ tự động nhập giá trị của phím, và nhiều phím sẽ được tự động phân tách bằng dấu phẩy.</string>
     <string name="theme_name">Tên chủ đề</string>
     <string name="auto_clear_expired">Tự động xóa lịch sử tìm kiếm đã hết hạn</string>
     <string name="auto_clear_expired_summary">Lịch sử tìm kiếm quá một ngày</string>
@@ -1072,8 +1060,6 @@
     <string name="sure_clear_search_history">Bạn có chắc chắn muốn xóa tất cả lịch sử tìm kiếm không</string>
     <string name="no_anim_scroll_page">Vô hiệu hóa hoạt ảnh nhấp chuột cuộn</string>
     <string name="webdav_device_name">Tên thiết bị</string>
-    <string name="web_service_wake_lock">Khóa đánh thức dịch vụ web</string>
-    <string name="web_service_wake_lock_summary">Khóa đánh thức được bật khi dịch vụ web được bật và một số điện thoại sẽ bị tắt khi khóa đánh thức được bật.</string>
     <string name="read_aloud_wake_lock">Khóa đánh thức dịch vụ đọc thành tiếng</string>
     <string name="read_aloud_wake_lock_summary">Khóa đánh thức được bật khi đọc thành tiếng được bật và khóa đánh thức trên một số điện thoại di động sẽ bị tắt ở chế độ nền.</string>
     <string name="audio_play_wake_lock">Khóa đánh thức dịch vụ âm thanh</string>

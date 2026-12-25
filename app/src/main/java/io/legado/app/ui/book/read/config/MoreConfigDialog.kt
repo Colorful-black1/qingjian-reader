@@ -143,10 +143,6 @@ class MoreConfigDialog : BasePrefDialogFragment() {
                     postEvent(EventBus.UP_CONFIG, arrayListOf(5))
                 }
 
-                PreferKey.showBrightnessView -> {
-                    postEvent(PreferKey.showBrightnessView, "")
-                }
-
                 PreferKey.doublePageHorizontal -> {
                     ChapterProvider.upLayout()
                     ReadBook.loadContent(false)
@@ -188,7 +184,6 @@ class MoreConfigDialog : BasePrefDialogFragment() {
                     showDialogFragment(ParagraphReadConfigDialog())
                     return true
                 }
-                "customPageKey" -> PageKeyDialog(requireContext()).show()
                 "clickRegionalConfig" -> {
                     (activity as? ReadBookActivity)?.showClickRegionalConfig()
                 }

@@ -16,9 +16,9 @@ import com.script.rhino.RhinoScriptEngine
 import com.script.rhino.RhinoWrapFactory
 import io.legado.app.base.AppContextWrapper
 import io.legado.app.constant.AppLog
+import io.legado.app.constant.AppConst.channelIdAutoTask
 import io.legado.app.constant.AppConst.channelIdDownload
 import io.legado.app.constant.AppConst.channelIdReadAloud
-import io.legado.app.constant.AppConst.channelIdWeb
 import io.legado.app.constant.PreferKey
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
@@ -37,6 +37,7 @@ import io.legado.app.help.DefaultData
 import io.legado.app.help.DispatchersMonitor
 import io.legado.app.help.LifecycleHelp
 import io.legado.app.help.RuleBigDataHelp
+import io.legado.app.help.ShortCuts
 import io.legado.app.help.book.BookHelp
 import io.legado.app.help.book.ResourceThemeGeneration
 import io.legado.app.help.config.AppConfig
@@ -84,6 +85,7 @@ class App : Application() {
         applyDayNightInit(this)
         registerActivityLifecycleCallbacks(LifecycleHelp)
         defaultSharedPreferences.registerOnSharedPreferenceChangeListener(AppConfig)
+        runCatching { ShortCuts.buildShortCuts(this) }
         initRhino()
         // The first resumed activity may immediately start a foreground Web or MCP service.
         runCatching { createNotificationChannels() }
@@ -217,9 +219,9 @@ class App : Application() {
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
 
-        val webChannel = NotificationChannel(
-            channelIdWeb,
-            getString(R.string.web_service),
+        val autoTaskChannel = NotificationChannel(
+            channelIdAutoTask,
+            getString(R.string.auto_task_manage),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             enableLights(false)
@@ -233,7 +235,7 @@ class App : Application() {
             listOf(
                 downloadChannel,
                 readAloudChannel,
-                webChannel
+                autoTaskChannel
             )
         )
     }

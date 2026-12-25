@@ -30,8 +30,10 @@ static def releaseTime() {
 }
 
 def name = "qingjian"
-def version = "1.0.0"
-def versionCodeValue = 1
+def appVersionName = project.findProperty("appVersionName")?.toString()?.trim()
+def version = appVersionName ?: "1.0.0"
+def appVersionCode = project.findProperty("appVersionCode")?.toString()?.trim()
+def versionCodeValue = appVersionCode ? appVersionCode.toInteger() : 10000
 def armOnly = project.findProperty("armOnly")?.toBoolean() ?: false
 
 android {
@@ -315,20 +317,8 @@ dependencies {
     //Glide svg plugin
     implementation(libs.glide.svg)
 
-    //webServer
+    //本地 HTTP 服务（局域网备份传输）
     implementation(libs.nanohttpd.nanohttpd)
-    implementation(libs.nanohttpd.websocket)
-
-    //MCP server (Streamable HTTP)
-    implementation(libs.mcp.sdk.server) {
-        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-reflect'
-    }
-    implementation(libs.ktor.server.cio) {
-        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-reflect'
-    }
-    testImplementation(libs.ktor.server.test.host) {
-        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-reflect'
-    }
 
     //二维码
     //noinspection GradleDependency

@@ -268,6 +268,48 @@
                     android:background="@color/qj_line" />
 
                 <LinearLayout
+                    android:id="@+id/ll_check_update"
+                    android:layout_width="match_parent"
+                    android:layout_height="53dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/check_update"
+                        android:textColor="@color/qj_text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tv_version"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:textColor="@color/qj_text_tertiary"
+                        android:textSize="12sp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_qj_chevron"
+                        app:tint="@color/qj_text_tertiary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="14dp"
+                    android:background="@color/qj_line" />
+
+                <LinearLayout
                     android:id="@+id/ll_dark_mode"
                     android:layout_width="match_parent"
                     android:layout_height="53dp"

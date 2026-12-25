@@ -1230,7 +1230,7 @@
     if (o.name === 'about') {
       return dialogShell('青简', '版本 ' + D.app.version + '（' + D.app.pkg + '）<br>基于 Legado（GPL-3.0）修改的纯净个人阅读器，无广告、无账号，数据仅保存在本机。', {
         logo: true,
-        extra: '<div class="dialog-about">参考设计：慕言小说 v1.2.7<br>本原型与最终成品 UI 保持一致</div>',
+        extra: '<div class="dialog-about"><br>本原型与最终成品 UI 保持一致</div>',
         cancel: '关闭', confirm: '确定'
       });
     }

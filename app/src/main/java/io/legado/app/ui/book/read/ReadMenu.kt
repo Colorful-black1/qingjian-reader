@@ -3,16 +3,11 @@ package io.legado.app.ui.book.read
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.database.ContentObserver
 import android.graphics.PorterDuff
-import android.graphics.drawable.GradientDrawable
-import android.net.Uri
-import android.provider.Settings
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
-import android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
 import android.view.animation.Animation
 import android.widget.FrameLayout
 import android.widget.SeekBar
@@ -34,7 +29,6 @@ import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.Selector
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.bottomBackground
-import io.legado.app.lib.theme.buttonDisabledColor
 import io.legado.app.lib.theme.getPrimaryTextColor
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.primaryTextColor
@@ -45,25 +39,19 @@ import io.legado.app.ui.browser.WebViewActivity
 import io.legado.app.ui.widget.popupActionMenu
 import io.legado.app.ui.widget.seekbar.SeekBarChangeListener
 import io.legado.app.utils.ColorUtils
-import io.legado.app.utils.ConstraintModify
 import io.legado.app.utils.activity
-import io.legado.app.utils.applyTint
 import io.legado.app.utils.applyNavigationBarPadding
-import io.legado.app.utils.dpToPx
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.gone
 import io.legado.app.utils.invisible
 import io.legado.app.utils.loadAnimation
-import io.legado.app.utils.modifyBegin
 import io.legado.app.utils.openUrl
-import io.legado.app.utils.putPrefBoolean
 import io.legado.app.utils.startActivity
 import io.legado.app.utils.visible
 import splitties.views.onClick
 import splitties.views.onLongClick
 import androidx.core.graphics.toColorInt
 import io.legado.app.constant.BookType
-import io.legado.app.utils.buildMainHandler
 
 /**
  * 阅读界面菜单
@@ -110,11 +98,6 @@ class ReadMenu @JvmOverloads constructor(
         .setPressedColor(ColorUtils.darkenColor(bgColor))
         .create()
     private var onMenuOutEnd: (() -> Unit)? = null
-    private val showBrightnessView
-        get() = context.getPrefBoolean(
-            PreferKey.showBrightnessView,
-            true
-        )
     private val menuInListener = object : Animation.AnimationListener {
         override fun onAnimationStart(animation: Animation) {
             binding.tvSourceAction.text =
@@ -126,7 +109,6 @@ class ReadMenu @JvmOverloads constructor(
                 }
             }
             callBack.upSystemUiVisibility()
-            binding.llBrightness.visible(showBrightnessView)
         }
 
         @SuppressLint("RtlHardcoded")
@@ -161,7 +143,6 @@ class ReadMenu @JvmOverloads constructor(
 
     init {
         initView()
-        upBrightnessState()
         bindEvent()
     }
 
@@ -189,10 +170,6 @@ class ReadMenu @JvmOverloads constructor(
             tvChapterName.setTextColor(textColor)
             tvChapterUrl.setTextColor(textColor)
         }
-        val brightnessBackground = GradientDrawable()
-        brightnessBackground.cornerRadius = 5F.dpToPx()
-        brightnessBackground.setColor(ColorUtils.adjustAlpha(bgColor, 0.5f))
-        llBrightness.background = brightnessBackground
         if (AppConfig.isEInkMode) {
             titleBar.setBackgroundResource(R.drawable.bg_eink_border_bottom)
             llBottomBg.setBackgroundResource(R.drawable.bg_eink_border_top)
@@ -223,19 +200,12 @@ class ReadMenu @JvmOverloads constructor(
         tvSetting.setTextColor(textColor)
         ivMemo.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
         tvMemo.setTextColor(textColor)
-        vwBrightnessPosAdjust.setColorFilter(textColor, PorterDuff.Mode.SRC_IN)
-        seekBrightness.applyTint(context.accentColor)
-        llBrightness.setOnClickListener(null)
-        seekBrightness.post {
-            seekBrightness.progress = AppConfig.readBrightness
-        }
         if (AppConfig.showReadTitleBarAddition) {
             titleBarAddition.visible()
         } else {
             titleBarAddition.gone()
         }
         updateTitleAdditionLayout()
-        upBrightnessVwPos()
         /**
          * 确保视图不被导航栏遮挡
          */
@@ -272,100 +242,6 @@ class ReadMenu @JvmOverloads constructor(
             .create()
     }
 
-    fun upBrightnessState() {
-        if (brightnessAuto()) {
-            binding.ivBrightnessAuto.setColorFilter(context.accentColor)
-            binding.seekBrightness.isEnabled = false
-        } else {
-            binding.ivBrightnessAuto.setColorFilter(context.buttonDisabledColor)
-            binding.seekBrightness.isEnabled = true
-        }
-        setScreenBrightness(AppConfig.readBrightness.toFloat())
-    }
-
-    /**
-     * 系统亮度监听，在高阳光亮度时启用
-     */
-    private var contentObserver: ContentObserver? = null
-    /**
-     * 设置屏幕亮度
-     */
-    fun setScreenBrightness(value: Float) {
-        activity?.run {
-            fun setBrightness(value: Float) {
-                val params = window.attributes
-                params.screenBrightness = value
-                window.attributes = params
-            }
-            val autoBrightness = BRIGHTNESS_OVERRIDE_NONE
-            if (brightnessAuto() || value == autoBrightness) {
-                setBrightness(autoBrightness)
-                return
-            }
-            val brightness = if (value < 1f) 0.004f else value / 255f
-            var isSunMax = false
-            if (brightness == 1f) {
-                val sysBrightness = getCurrentBrightness(context)
-                if (sysBrightness == 255) {
-                    isSunMax = true
-                }
-            }
-            if (isSunMax) {
-                contentObserver = object : ContentObserver(buildMainHandler()) {
-                    override fun onChange(selfChange: Boolean, uri: Uri?) {
-                        super.onChange(selfChange, uri)
-                        if (contentObserver == null) return
-                        if (uri == Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS)) {
-                            val sysBrightness = getCurrentBrightness(context)
-                            if (sysBrightness < 200) {
-                                setBrightness(brightness)
-                                contentObserver?.let {
-                                    context.contentResolver.unregisterContentObserver(it)
-                                }
-                                contentObserver = null
-                            } else if (sysBrightness < 255) {
-                                setBrightness(brightness)
-                            } else {
-                                setBrightness(autoBrightness)
-                            }
-                        }
-                    }
-                }
-                val brightnessUri = Settings.System.getUriFor(Settings.System.SCREEN_BRIGHTNESS)
-                context.contentResolver.registerContentObserver(
-                    brightnessUri,
-                    false,
-                    contentObserver!!
-                )
-                setBrightness(autoBrightness)
-            } else {
-                setBrightness(brightness)
-            }
-        }
-    }
-
-    /**
-     * 获取系统亮度值
-     */
-    private fun getCurrentBrightness(context: Context): Int {
-        return try {
-            Settings.System.getInt(
-                context.contentResolver,
-                Settings.System.SCREEN_BRIGHTNESS
-            )
-        } catch (_: Settings.SettingNotFoundException) {
-            -1
-        }
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        contentObserver?.let {
-            context.contentResolver.unregisterContentObserver(it)
-            contentObserver = null
-        }
-    }
-
     fun runMenuIn(anim: Boolean = !AppConfig.isEInkMode) {
         val showMemo = context.getPrefBoolean(PreferKey.showBookMemo, false)
         binding.llMemo.isVisible = showMemo
@@ -398,10 +274,6 @@ class ReadMenu @JvmOverloads constructor(
                 menuOutListener.onAnimationEnd(menuBottomOut)
             }
         }
-    }
-
-    private fun brightnessAuto(): Boolean {
-        return context.getPrefBoolean("brightnessAuto", true) || !showBrightnessView
     }
 
     private fun bindEvent() = binding.run {
@@ -497,29 +369,6 @@ class ReadMenu @JvmOverloads constructor(
                 }
             }
         }
-        //亮度跟随
-        ivBrightnessAuto.setOnClickListener {
-            context.putPrefBoolean("brightnessAuto", !brightnessAuto())
-            upBrightnessState()
-        }
-        //亮度调节
-        seekBrightness.setOnSeekBarChangeListener(object : SeekBarChangeListener {
-
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    setScreenBrightness(progress.toFloat())
-                }
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar) {
-                AppConfig.readBrightness = seekBar.progress
-            }
-
-        })
-        vwBrightnessPosAdjust.setOnClickListener {
-            AppConfig.brightnessVwPos = !AppConfig.brightnessVwPos
-            upBrightnessVwPos()
-        }
         //阅读进度
         seekReadPage.setOnSeekBarChangeListener(object : SeekBarChangeListener {
 
@@ -575,6 +424,7 @@ class ReadMenu @JvmOverloads constructor(
         fabNightTheme.setOnClickListener {
             AppConfig.isNightTheme = !AppConfig.isNightTheme
             ThemeConfig.applyDayNight(context)
+            callBack.onNightThemeChanged()
         }
 
         //上一章
@@ -720,20 +570,6 @@ class ReadMenu @JvmOverloads constructor(
         fabAutoPage.setColorFilter(textColor)
     }
 
-    private fun upBrightnessVwPos() {
-        if (AppConfig.brightnessVwPos) {
-            binding.root.modifyBegin()
-                .clear(R.id.ll_brightness, ConstraintModify.Anchor.LEFT)
-                .rightToRightOf(R.id.ll_brightness, R.id.vw_menu_root)
-                .commit()
-        } else {
-            binding.root.modifyBegin()
-                .clear(R.id.ll_brightness, ConstraintModify.Anchor.RIGHT)
-                .leftToLeftOf(R.id.ll_brightness, R.id.vw_menu_root)
-                .commit()
-        }
-    }
-
     interface CallBack {
         fun autoPage()
         fun openReplaceRule()
@@ -754,6 +590,7 @@ class ReadMenu @JvmOverloads constructor(
         fun skipToChapter(index: Int)
         fun onMenuShow()
         fun onMenuHide()
+        fun onNightThemeChanged()
     }
 
 }

@@ -7,15 +7,12 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
-import android.text.InputType
 import android.view.View
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.postDelayed
 import androidx.fragment.app.activityViewModels
-import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
-import io.legado.app.lib.prefs.SwitchPreference
 import com.jeremyliao.liveeventbus.LiveEventBus
 import io.legado.app.R
 import io.legado.app.constant.EventBus
@@ -33,9 +30,6 @@ import io.legado.app.model.CheckSource
 import io.legado.app.model.ImageProvider
 import io.legado.app.model.localBook.LocalBookStorage
 import io.legado.app.receiver.SharedReceiverActivity
-import io.legado.app.service.McpService
-import io.legado.app.service.ServiceAutoStart
-import io.legado.app.service.WebService
 import io.legado.app.ui.book.import.showBookSaveFolderDialog
 import io.legado.app.ui.file.HandleFileContract
 import io.legado.app.ui.video.config.SettingsDialog
@@ -43,8 +37,6 @@ import io.legado.app.ui.widget.code.addJsonPattern
 import io.legado.app.ui.widget.number.NumberPickerDialog
 import io.legado.app.utils.LogUtils
 import io.legado.app.utils.getPrefBoolean
-import io.legado.app.utils.observeEventSticky
-import io.legado.app.utils.sendToClip
 import io.legado.app.utils.isJsonObject
 import io.legado.app.utils.postEvent
 import io.legado.app.utils.putPrefBoolean
@@ -76,84 +68,13 @@ class OtherConfigFragment : PreferenceFragment(),
     }
 
     private var onlyUpdateReadPref: Preference? = null
-    private val webAuthEnabled: Boolean
-        get() = ServiceAutoStart.preferences(requireContext()).getBoolean(PreferKey.webAuthEnabled, false)
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         putPrefBoolean(PreferKey.processText, isProcessTextEnabled())
         addPreferencesFromResource(R.xml.pref_config_other)
-        val startupPrefs = ServiceAutoStart.preferences(requireContext())
-        val sessionMinutes = findPreference<Preference>(PreferKey.webSessionMinutes)
-        sessionMinutes?.isVisible = webAuthEnabled
-        val deviceKeys = listOf(
-            PreferKey.webServiceAutoStart, PreferKey.mcpServiceAutoStart,
-            PreferKey.webLanAccess, PreferKey.webAuthEnabled
-        )
-        for (key in deviceKeys) {
-            findPreference<SwitchPreference>(key)?.apply {
-                isChecked = startupPrefs.getBoolean(key, key == PreferKey.webLanAccess)
-                setOnPreferenceChangeListener { _, enabled ->
-                    startupPrefs.edit().putBoolean(key, enabled == true).apply()
-                    if (key == PreferKey.webAuthEnabled) {
-                        sessionMinutes?.isVisible = enabled == true
-                    }
-                    if ((key == PreferKey.webLanAccess || key == PreferKey.webAuthEnabled) &&
-                        WebService.isRun
-                    ) {
-                        WebService.start(requireContext())
-                    }
-                    true
-                }
-            }
-        }
         upPreferenceSummary(PreferKey.userAgent, AppConfig.userAgent)
         upPreferenceSummary(PreferKey.preDownloadNum, AppConfig.preDownloadNum.toString())
         upPreferenceSummary(PreferKey.threadCount, AppConfig.threadCount.toString())
-        upPreferenceSummary(PreferKey.webPort, AppConfig.webPort.toString())
-        upPreferenceSummary(PreferKey.webSessionMinutes, AppConfig.webSessionMinutes.toString())
-        upPreferenceSummary(PreferKey.mcpPort, AppConfig.mcpPort.toString())
-        findPreference<EditTextPreference>(PreferKey.jsSourceApiTokenManual)?.let { preference ->
-            preference.isPersistent = false
-            preference.text = AppConfig.manualJsSourceApiToken.orEmpty()
-            upManualTokenSummary(preference)
-            preference.setOnPreferenceChangeListener { _, newValue ->
-                if (!AppConfig.setManualJsSourceApiToken(newValue?.toString())) {
-                    toastOnUi(R.string.js_source_api_token_save_failed)
-                    return@setOnPreferenceChangeListener false
-                }
-                if (WebService.isRun && webAuthEnabled) {
-                    WebService.start(requireContext())
-                }
-                preference.text = AppConfig.manualJsSourceApiToken.orEmpty()
-                upManualTokenSummary(preference)
-                upCurrentTokenSummary()
-                true
-            }
-            preference.setOnBindEditTextListener { editText ->
-                editText.inputType =
-                    InputType.TYPE_TEXT_VARIATION_PASSWORD or InputType.TYPE_CLASS_TEXT
-                editText.setSelection(editText.text.length)
-            }
-        }
-        upCurrentTokenSummary()
-        // 服务启动会轮换自动令牌，页面开着时也要刷新显示
-        observeEventSticky<String>(EventBus.WEB_SERVICE) { upCurrentTokenSummary() }
-        observeEventSticky<String>(EventBus.MCP_SERVICE) { upCurrentTokenSummary() }
-        findPreference<Preference>(PreferKey.jsSourceApiTokenCopy)?.setOnPreferenceClickListener {
-            val token = AppConfig.ensureJsSourceApiToken()
-            if (token.isNullOrBlank()) {
-                toastOnUi(R.string.js_source_api_token_save_failed)
-            } else {
-                upCurrentTokenSummary()
-                requireContext().sendToClip(token)
-                toastOnUi(R.string.js_source_api_token_copied)
-            }
-            true
-        }
-        findPreference<SwitchPreference>(PreferKey.webTokenMirror)?.setOnPreferenceChangeListener { _, newValue ->
-            AppConfig.syncTokenMirror(newValue == true)
-            true
-        }
         AppConfig.defaultBookTreeUri?.let {
             upPreferenceSummary(PreferKey.defaultBookTreeUri, it)
         }
@@ -225,31 +146,6 @@ class OtherConfigFragment : PreferenceFragment(),
                     AppConfig.threadCount = it
                 }
 
-            PreferKey.webSessionMinutes -> NumberPickerDialog(requireContext())
-                .setTitle(getString(R.string.web_session_minutes))
-                .setMaxValue(10080)
-                .setMinValue(1)
-                .setValue(AppConfig.webSessionMinutes)
-                .show { AppConfig.webSessionMinutes = it }
-
-            PreferKey.webPort -> NumberPickerDialog(requireContext())
-                .setTitle(getString(R.string.web_port_title))
-                .setMaxValue(60000)
-                .setMinValue(1024)
-                .setValue(AppConfig.webPort)
-                .show {
-                    AppConfig.webPort = it
-                }
-
-            PreferKey.mcpPort -> NumberPickerDialog(requireContext())
-                .setTitle(getString(R.string.mcp_port_title))
-                .setMaxValue(65530)
-                .setMinValue(1024)
-                .setValue(AppConfig.mcpPort)
-                .show {
-                    AppConfig.mcpPort = it
-                }
-
             PreferKey.cleanCache -> clearCache()
             PreferKey.uploadRule -> showDialogFragment<DirectLinkUploadConfig>()
             PreferKey.checkSource -> showDialogFragment<CheckSourceConfig>()
@@ -299,31 +195,6 @@ class OtherConfigFragment : PreferenceFragment(),
             PreferKey.threadCount -> {
                 upPreferenceSummary(key, AppConfig.threadCount.toString())
                 postEvent(PreferKey.threadCount, "")
-            }
-
-            PreferKey.webSessionMinutes -> {
-                upPreferenceSummary(key, AppConfig.webSessionMinutes.toString())
-                if (WebService.isRun && webAuthEnabled) {
-                    WebService.start(requireContext())
-                }
-            }
-
-            PreferKey.webPort -> {
-                upPreferenceSummary(key, AppConfig.webPort.toString())
-                if (WebService.isRun) WebService.start(requireContext())
-            }
-
-            PreferKey.mcpPort -> {
-                upPreferenceSummary(key, AppConfig.mcpPort.toString())
-                if (McpService.isRun) {
-                    McpService.restart(requireContext())
-                }
-            }
-
-            PreferKey.jsSourceApiTokenRequired -> {
-                if (McpService.isRun) {
-                    McpService.restart(requireContext())
-                }
             }
 
             PreferKey.defaultBookTreeUri -> {
@@ -408,29 +279,6 @@ class OtherConfigFragment : PreferenceFragment(),
             putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
         }
 
-    override fun onResume() {
-        super.onResume()
-        upCurrentTokenSummary()
-    }
-
-    private fun upManualTokenSummary(preference: Preference) {
-        preference.summary = if (AppConfig.hasManualJsSourceApiToken) {
-            getString(R.string.js_source_api_token_configured)
-        } else {
-            getString(R.string.js_source_api_token_summary)
-        }
-    }
-
-    private fun upCurrentTokenSummary() {
-        val preference = findPreference<Preference>(PreferKey.jsSourceApiTokenCopy) ?: return
-        val token = AppConfig.jsSourceApiToken
-        preference.summary = if (token.isNullOrBlank()) {
-            getString(R.string.js_source_api_token_copy_summary)
-        } else {
-            token
-        }
-    }
-
     private fun upPreferenceSummary(preferenceKey: String, value: String?) {
         val preference = findPreference<Preference>(preferenceKey) ?: return
         when (preferenceKey) {
@@ -438,9 +286,6 @@ class OtherConfigFragment : PreferenceFragment(),
                 getString(R.string.pre_download_s, value)
 
             PreferKey.threadCount -> preference.summary = getString(R.string.threads_num, value)
-            PreferKey.webPort -> preference.summary = getString(R.string.web_port_summary, value)
-            PreferKey.webSessionMinutes -> preference.summary = getString(R.string.web_session_summary, value)
-            PreferKey.mcpPort -> preference.summary = getString(R.string.mcp_port_summary, value)
             PreferKey.bitmapCacheSize -> preference.summary =
                 getString(R.string.bitmap_cache_size_summary, value)
             PreferKey.imageRetainNum -> preference.summary =

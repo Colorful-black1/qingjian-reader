@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.annotation.MainThread
 import io.legado.app.base.BaseActivity
 import io.legado.app.base.BaseService
-import io.legado.app.service.ServiceAutoStart
 import io.legado.app.ui.welcome.WelcomeActivity
 import io.legado.app.utils.LogUtils
 import java.lang.ref.WeakReference
@@ -89,11 +88,6 @@ object LifecycleHelp : Application.ActivityLifecycleCallbacks {
         LogUtils.d(TAG, "${activity::class.simpleName} onResume")
         resumedActivities.removeAll { it.get() == null || it.get() === activity }
         resumedActivities.add(WeakReference(activity))
-        if (activity is BaseActivity<*> && activity !is WelcomeActivity &&
-            !activity.isFinishing && !activity.isDestroyed
-        ) {
-            ServiceAutoStart.process.onForeground(activity)
-        }
     }
 
     override fun onActivityStarted(activity: Activity) {

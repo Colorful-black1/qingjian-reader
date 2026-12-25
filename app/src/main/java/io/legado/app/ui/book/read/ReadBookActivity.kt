@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.Gravity
-import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -142,7 +141,6 @@ import io.legado.app.ui.widget.popupActionMenu
 import io.legado.app.utils.ACache
 import io.legado.app.utils.ColorUtils
 import io.legado.app.utils.Debounce
-import io.legado.app.utils.LogUtils
 import io.legado.app.utils.NetworkUtils
 import io.legado.app.utils.StartActivityContract
 import io.legado.app.utils.buildMainHandler
@@ -317,6 +315,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     override val imgBgPaddingStart: Int get() = binding.readView.curPage.imgBgPaddingStart
     private val nextPageDebounce by lazy { Debounce { keyPage(PageDirection.NEXT) } }
     private val prevPageDebounce by lazy { Debounce { keyPage(PageDirection.PREV) } }
+    internal val readBrightness by lazy { ReadBrightnessController(this) }
     private var bookChanged = false
     private var readerLaidOut = false
     private var pageChanged = false
@@ -772,7 +771,7 @@ class ReadBookActivity : BaseReadBookActivity(),
         super.onWindowFocusChanged(hasFocus)
         upSystemUiVisibility()
         if (hasFocus) {
-            binding.readMenu.upBrightnessState()
+            readBrightness.apply()
         } else if (!menuLayoutIsVisible) {
             ReadBook.cancelPreDownloadTask()
         }
@@ -808,6 +807,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             }
         }
         upSystemUiVisibility()
+        readBrightness.apply()
         val returningFromImmersive =
             BaseReadAloudService.readAloudUiActivity == ImmersiveListenActivity::class.java
         BaseReadAloudService.onReadAloudUiChanged(ReadBookActivity::class.java)
@@ -1366,92 +1366,19 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /**
-     * 按键拦截,显示菜单
-     */
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val keyCode = event.keyCode
-        val action = event.action
-        val isDown = action == 0
-
-        if (keyCode == KeyEvent.KEYCODE_MENU) {
-            if (isDown && !binding.readMenu.canShowMenu) {
-                binding.readMenu.runMenuIn()
-                return true
-            }
-            if (!isDown && !binding.readMenu.canShowMenu) {
-                binding.readMenu.canShowMenu = true
-                return true
-            }
-        }
-        return super.dispatchKeyEvent(event)
-    }
-
-    /**
-     * 鼠标滚轮和手表旋钮事件
-     */
-    override fun onGenericMotionEvent(event: MotionEvent): Boolean {
-        if (event.action == MotionEvent.ACTION_SCROLL) {
-            val axisValue = when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                    event.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER) ->
-                    event.getAxisValue(MotionEvent.AXIS_SCROLL)
-
-                event.source and InputDevice.SOURCE_CLASS_POINTER != 0 ->
-                    event.getAxisValue(MotionEvent.AXIS_VSCROLL)
-
-                else -> return super.onGenericMotionEvent(event)
-            }
-            if (!axisValue.isFinite() || axisValue == 0f) {
-                return super.onGenericMotionEvent(event)
-            }
-            LogUtils.d("onGenericMotionEvent", "axisValue = $axisValue")
-            val direction = if (axisValue < 0f) PageDirection.NEXT else PageDirection.PREV
-            mouseWheelPage(direction, axisValue)
-            return true
-        }
-        return super.onGenericMotionEvent(event)
-    }
-
-    /**
-     * 按键事件
+     * 按键事件（仅保留手机音量键翻页）
      */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (menuLayoutIsVisible) {
             return super.onKeyDown(keyCode, event)
         }
         val longPress = event.repeatCount > 0
-        when {
-            isPrevKey(keyCode) -> {
-                handleKeyPage(PageDirection.PREV, longPress)
-                return true
-            }
-
-            isNextKey(keyCode) -> {
-                handleKeyPage(PageDirection.NEXT, longPress)
-                return true
-            }
-        }
         when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> if (volumeKeyPage(PageDirection.PREV, longPress)) {
                 return true
             }
 
             KeyEvent.KEYCODE_VOLUME_DOWN -> if (volumeKeyPage(PageDirection.NEXT, longPress)) {
-                return true
-            }
-
-            KeyEvent.KEYCODE_PAGE_UP -> {
-                handleKeyPage(PageDirection.PREV, longPress)
-                return true
-            }
-
-            KeyEvent.KEYCODE_PAGE_DOWN -> {
-                handleKeyPage(PageDirection.NEXT, longPress)
-                return true
-            }
-
-            KeyEvent.KEYCODE_SPACE -> {
-                handleKeyPage(PageDirection.NEXT, longPress)
                 return true
             }
         }
@@ -1819,26 +1746,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     /**
-     * 鼠标滚轮翻页
-     */
-    private fun mouseWheelPage(direction: PageDirection, distance: Float) {
-        if (menuLayoutIsVisible || !AppConfig.mouseWheelPage) {
-            return
-        }
-        if (paragraphModeActive) {
-            binding.paragraphReadView.scrollByPixels(
-                -(distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
-            )
-        } else if (binding.readView.isScroll) {
-            // 滚动视图时滚动,否则翻页
-            val scrollDistance = (distance * (AppConfig.mouseWheelScrollSpeed / 2f)).toInt()
-            (binding.readView.pageDelegate as? ScrollPageDelegate)?.curPage?.scroll(scrollDistance)
-        } else {
-            keyPageDebounce(direction, mouseWheel = true, longPress = false)
-        }
-    }
-
-    /**
      * 音量键翻页
      */
     private fun volumeKeyPage(direction: PageDirection, longPress: Boolean): Boolean {
@@ -1862,21 +1769,20 @@ class ReadBookActivity : BaseReadBookActivity(),
 
     private fun keyPageDebounce(
         direction: PageDirection,
-        mouseWheel: Boolean = false,
         longPress: Boolean
     ) {
         if (longPress) {
             return
         }
         nextPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
-            leading = !mouseWheel
-            trailing = mouseWheel
+            wait = 600L
+            leading = true
+            trailing = false
         }
         prevPageDebounce.apply {
-            wait = if (mouseWheel) 200L else 600L
-            leading = !mouseWheel
-            trailing = mouseWheel
+            wait = 600L
+            leading = true
+            trailing = false
         }
         when (direction) {
             PageDirection.NEXT -> nextPageDebounce.invoke()
@@ -3146,6 +3052,15 @@ class ReadBookActivity : BaseReadBookActivity(),
         updateReadAloudFloatBar(menuHiding = true)
     }
 
+    override fun onNightThemeChanged() {
+        if (isFinishing || isDestroyed) return
+        binding.root.post {
+            if (!isFinishing && !isDestroyed) {
+                recreate()
+            }
+        }
+    }
+
     private fun updateReadAloudFloatBar(
         menuShowing: Boolean = false,
         menuHiding: Boolean = false,
@@ -3457,6 +3372,7 @@ class ReadBookActivity : BaseReadBookActivity(),
             ReadBook.paragraphReaderVisibleSession = 0L
         }
         super.onDestroy()
+        readBrightness.dispose()
         aloudControls.dispose()
         tts?.clearTts()
         textActionMenu.dismiss()
@@ -3624,9 +3540,6 @@ class ReadBookActivity : BaseReadBookActivity(),
         }
         observeEvent<Boolean>(PreferKey.textSelectAble) {
             readView.curPage.upSelectAble(it)
-        }
-        observeEvent<String>(PreferKey.showBrightnessView) {
-            readMenu.upBrightnessState()
         }
         observeEvent<List<SearchResult>>(EventBus.SEARCH_RESULT) {
             viewModel.searchResultList = it
