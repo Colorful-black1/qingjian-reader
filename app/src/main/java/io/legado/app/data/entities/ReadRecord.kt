@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import io.legado.app.constant.AppConst
 import io.legado.app.data.appDb
+import io.legado.app.help.ReadTimeStats
 import io.legado.app.help.book.ReadRecordCoverCache
 import io.legado.app.help.book.ContentProcessor
 import io.legado.app.utils.GSON
@@ -85,6 +86,9 @@ fun ReadRecord.saveWithCover(book: Book?, elapsed: Long? = null) {
         }
         saved = saved.copy(resolvedAuthor = current?.resolvedAuthor ?: saved.resolvedAuthor).withDisplayMetadata(current)
         appDb.readRecordDao.insert(saved)
+    }
+    if (elapsed != null && elapsed > 0) {
+        ReadTimeStats.addToday(elapsed)
     }
     ReadRecordCoverCache.request(saved.copy(), snapshotBook?.getCoverSourceOrigin())
 }

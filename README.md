@@ -1,40 +1,66 @@
-[![icon_android](https://github.com/gedoor/gedoor.github.io/blob/master/static/img/legado/icon_android.png)](https://play.google.com/store/apps/details?id=io.legado.play.release)
-<a href="https://jb.gg/OpenSourceSupport" target="_blank">
-<img width="24" height="24" src="https://resources.jetbrains.com/storage/products/company/brand/logos/jb_beam.svg?_gl=1*135yekd*_ga*OTY4Mjg4NDYzLjE2Mzk0NTE3MzQ.*_ga_9J976DJZ68*MTY2OTE2MzM5Ny4xMy4wLjE2NjkxNjMzOTcuNjAuMC4w&_ga=2.257292110.451256242.1669085120-968288463.1639451734" alt="idea"/>
-</a>
+# 青简（Qingjian）
 
-<div align="center">
-  
-Legado 是一款免费的 Android 平台开源小说阅读器。
-</div>
+> 一卷书香，慢渡时光
 
-# AI 使用规范
+青简是一款 **无广告、无账号、数据仅保存在本机** 的个人 Android 小说阅读器。  
+基于开源项目 [Legado](https://github.com/LegadoTeam/legado)（GPL-3.0）修改，界面按参考应用「慕言小说 v1.2.7」复刻为金纸书香主题。
 
-欢迎使用 AI 辅助开发和写作。采用 AI 提出的具体方案或生成的内容时，请在 PR 或 Issue 正文中简要说明用途。没有关联 PR 的直接提交，请在提交信息中说明。
+- 包名：`com.qingjian.novel`
+- 版本：`1.0.0`
+- 支持：Android 8.0+（minSdk 26）
 
-请在发布前亲自检查每项改动，如实说明验证结果，并用自己的话参与讨论。禁止让 AI 自行发布贡献或代写评审回复。
+## 功能
 
-哪些情况可以免于说明、如何验证改动，请参阅[贡献者 AI 使用规范](AI_POLICY.md)。
+- **书城首页**：品牌头图、男频 / 女频切换、搜索入口、标签筛选、3 列书格、换一批、热门推荐、必读好书；3 列书格点书卡跨书源搜索，热门推荐 / 必读好书为书源实时榜单（12 小时缓存、断网展示最近一次榜单、点书卡直达详情、「更多」进入完整榜单页）
+- **书架 / 阅读器**：Legado 原生书架、TXT / EPUB 导入、翻页与滚动、字号行距、5 套阅读配色（默认 / 羊皮纸 / 护眼 / 浅粉 / 青绿）+ 夜间模式、听书、书签、目录、缓存下载
+- **书源管理**：首次启动自动导入 **1744 条**本地书源（启用 654 条）；支持搜索、勾选、启用 / 禁用、批量删除、导入、调试、检测失效
+- **我的**：我的书签、阅读记录、我的书源、数据备份、清理缓存（实时统计）、深色模式、分享软件；齿轮进入 Legado 完整设置页
+- **其他**：RSS 订阅、替换净化、词典规则、Web 服务 / WiFi 传书、WebDAV 备份、TXT 目录规则、定时任务
+- **纯净化**：无广告 SDK、无统计埋点、无 Firebase/GMS、无账号、无上游自动更新
 
-# Sponsor
+## 目录结构
 
-> 感谢 [PiPio 中转站](https://pipio.io/offer/miaogongzi) 对项目的赞助支持。
+- `app/`：Android 应用源码与资源
+- `prototype/`：青简 UI 交互原型（HTML / CSS / JS，可直接用浏览器打开 `prototype/index.html`）
+- `release/`：本地签名构建产物（不提交进 Git，可发布到 GitHub Releases）
+- `.github/`：GitHub Actions 工作流（用于线上构建、发版与检查更新扩展）
 
-# Grateful-感谢 [![](https://img.shields.io/badge/-Grateful-F5F5F5.svg)](#Grateful-感谢-)
-> * org.jsoup:jsoup
-> * cn.wanghaomiao:JsoupXpath
-> * com.jayway.jsonpath:json-path
-> * com.github.gedoor:rhino-android
-> * com.squareup.okhttp3:okhttp
-> * com.github.bumptech.glide:glide
-> * org.nanohttpd:nanohttpd
-> * org.nanohttpd:nanohttpd-websocket
-> * cn.bingoogolapple:bga-qrcode-zxing
-> * com.jaredrummler:colorpicker
-> * org.apache.commons:commons-text
-> * io.noties.markwon:core
-> * io.noties.markwon:image-glide
-> * com.hankcs:hanlp
-> * com.positiondev.epublib:epublib-core
-> * com.github.Moriafly:LyricViewX
-> * io.github.rosemoe:editor
+## 构建
+
+环境要求：JDK 21、Android SDK（platform 36）、Gradle wrapper 8.14.4。
+
+> 本机 Gradle 依赖镜像配置在 `settings.gradle`（阿里云）；`gradle.properties` 中因 KSP 跨盘增量问题关闭了 `ksp.incremental`。
+
+```bash
+# Windows（JDK 21）
+set JAVA_HOME=E:\Codeing\JDK21
+gradlew.bat :app:assembleDebug
+
+# Release（R8）
+gradlew.bat :app:assembleRelease
+```
+
+Release 产物默认未签名，可本地签名后安装：
+
+```bash
+zipalign -p -f 4 app/build/outputs/apk/app/release/app-app-release-unsigned.apk qingjian-unsigned-aligned.apk
+apksigner sign --ks %USERPROFILE%\.android\debug.keystore --ks-pass pass:android --key-pass pass:android \
+  --ks-key-alias androiddebugkey --out qingjian-1.0.0.apk qingjian-unsigned-aligned.apk
+```
+
+模拟器调试：`lilt35` AVD，端口 `5560`（不要影响其他模拟器）。
+
+## 主要改动（相对 Legado 基线）
+
+- 包名 `com.qingjian.novel`、应用名「青简」、新图标（自适应图标 + 启动页）、金色主题默认色
+- 替换默认资产：`bookSources.json`、`txtTocRule.json`、`rssSources.json`、`httpTTS.json`、`readConfig.json`、`themeConfig.json`、字体、阅读背景
+- 新增 `assets/home/` 书城数据（男频 456 / 女频 379，含标签与封面）
+- 新增 `ui/main/home/`（书城首页 `HomeFragment` + 适配器）；新增 `HomeRanking`（热门推荐 / 必读好书实时榜单、主备书源、12 小时本地缓存与断网兜底）
+- `MainActivity` 改为 3 Tab（书城 / 书架 / 我的）；`ThemeBottomNavigationVIew` 新图标
+- 重写 `ui/main/my/MyFragment`（原型样式）+ 新增 `ui/settings/SettingsActivity`、`SettingsFragment`
+- `DefaultData` 首次启动自动导入内置书源；`ThemeConfig` 金墨默认色与深浅切换修正
+- 移除 Firebase/GMS 与 google-services 配置；移除上游更新检查、首启帮助/日志/本地密码弹窗
+
+## 许可
+
+本项目基于 Legado（GNU General Public License v3.0）修改，整体遵循 **GPL-3.0**，详见根目录 `LICENSE`。

@@ -10,10 +10,10 @@
     <string name="paragraph_image">图片，第 %1$d 张</string>
     <string name="paragraph_read_menu">阅读菜单</string>
     <!--App-->
-    <string name="app_name">阅读</string>
+    <string name="app_name">青简</string>
     <string name="app_name_a">阅读·A</string>
-    <string name="receiving_shared_label">阅读·搜索</string>
-    <string name="receiving_shared_import_label">阅读·导入</string>
+    <string name="receiving_shared_label">青简·搜索</string>
+    <string name="receiving_shared_import_label">青简·导入</string>
     <string name="tip_perm_request_storage">阅读需要访问存储卡权限，请前往“设置”—“应用权限”，打开所需权限</string>
 
     <!--Other-->
@@ -66,7 +66,7 @@
     <string name="recent_reading">最近阅读</string>
     <string name="last_read">最后阅读</string>
     <string name="update_log">更新日志</string>
-    <string name="bookshelf_empty">书架还空着，先去搜索书籍或从发现里添加吧！</string>
+    <string name="bookshelf_empty">书架还是空的，去书城挑一本喜欢的书，或导入本地 TXT / EPUB 文件吧</string>
     <string name="action_search">搜索</string>
     <string name="action_download">下载</string>
     <string name="layout_list">列表</string>
@@ -125,10 +125,10 @@
     <string name="offline_cache_s">缓存选择的章节到本地</string>
     <string name="change_origin">换源</string>
     <string name="about_description">
-        \u3000\u3000这是一款使用 Kotlin 全新开发的开源的阅读软件，欢迎您的加入。
+        \u3000\u3000青简是一款无广告、无账号的纯净个人小说阅读器，基于开源项目 Legado（GPL-3.0）修改。所有数据仅保存在本机。
     </string>
     <string name="app_share_description">
-        阅读 3.0 下载地址：\nhttps://github.com/LegadoTeam/legado/releases
+        青简 —— 一卷书香，慢渡时光。\n一款无广告、无账号的纯净个人小说阅读器。
     </string>
     <string name="version_name">版本 %s</string>
     <string name="pt_background_verification">后台校验书源</string>
@@ -1790,4 +1790,31 @@
     <string name="content_search_scope_up">向上</string>
     <string name="content_search_anchor_unavailable">正文处理后无法可靠定位当前阅读位置。请返回阅读页重试，或切换为全局搜索。</string>
     <string name="content_search_result_unavailable">无法在阅读正文中可靠定位此结果。请检查替换净化和标题设置后重新搜索。</string>
+    <string name="welcome_slogan">纯 净 阅 读 · 本 地 优 先</string>
+
+    <string name="tab_home">书城</string>
+    <string name="home_tagline">一卷书香，慢渡时光</string>
+    <string name="home_male">男频</string>
+    <string name="home_female">女频</string>
+    <string name="home_search_hint">搜索书名、作者</string>
+    <string name="home_empty_books">没有找到相关书籍，换个标签试试</string>
+    <string name="home_change_batch">换一批</string>
+    <string name="home_hot_recommend">热门推荐</string>
+    <string name="home_must_read">必读好书</string>
+    <string name="home_more">更多 ›</string>
+
+    <string name="settings_title">设置</string>
+    <string name="my_bookmarks">我的书签</string>
+    <string name="my_data_backup">数据备份</string>
+    <string name="my_dark_mode">深色模式</string>
+    <string name="my_share_app">分享软件</string>
+    <string name="my_clear_cache">清理缓存</string>
+    <string name="my_book_sources">我的书源</string>
+    <string name="my_cache_cleared">缓存已清理</string>
+    <string name="my_cache_confirm">将清理缓存文件，不影响书架、书源与阅读进度。</string>
+    <string name="shelf_empty_title">书架还是空的</string>
+    <string name="shelf_empty_desc">去书城挑一本喜欢的书，\n或导入本地 TXT / EPUB 文件</string>
+    <string name="shelf_empty_action">去添加书籍</string>
+    <string name="shelf_more">更多</string>
+    <string name="shelf_stats_default">今日已读 0 分钟  累计 0 分钟</string>
 </resources>

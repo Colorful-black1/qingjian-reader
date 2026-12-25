@@ -231,8 +231,11 @@ object ReadBookConfig {
 
     @Synchronized
     fun getConfig(index: Int): Config {
-        if (configList.size < 5) {
+        if (configList.isEmpty()) {
             resetAll()
+            if (configList.isEmpty()) {
+                configList.add(Config())
+            }
         }
         return configList.getOrNull(index) ?: configList[0]
     }
@@ -275,7 +278,7 @@ object ReadBookConfig {
                 e.printOnDebug()
             }
         }
-        shareConfig = c ?: configList.getOrNull(5) ?: Config()
+        shareConfig = c ?: configList.lastOrNull() ?: Config()
         if (previous != null && previous != shareConfig) ResourceThemeGeneration.changed()
         if (normalizeUnderline) normalizeUnderlineConfig()
     }
@@ -374,13 +377,13 @@ object ReadBookConfig {
     }
 
     private fun resetAll() {
+        val defaults = DefaultData.readConfigs
+        if (defaults.isEmpty()) return
         val previous = configList.toList()
-        DefaultData.readConfigs.let {
-            configList.clear()
-            configList.addAll(it)
-            if (previous.isNotEmpty() && previous != configList) ResourceThemeGeneration.changed()
-            save()
-        }
+        configList.clear()
+        configList.addAll(defaults)
+        if (previous.isNotEmpty() && previous != configList) ResourceThemeGeneration.changed()
+        save()
     }
 
     //配置写入读取

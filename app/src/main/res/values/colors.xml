@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">@color/md_light_blue_600</color>
-    <color name="primaryDark">@color/md_light_blue_700</color>
-    <color name="accent">@color/md_pink_800</color>
+    <color name="primary">#C9A962</color>
+    <color name="primaryDark">#B08D48</color>
+    <color name="accent">#C9A962</color>
 
     <color name="disabled">@color/md_light_disabled</color>
 
@@ -15,8 +15,8 @@
 
     <color name="night_mask">#00000000</color>
 
-    <color name="background">@color/md_grey_50</color>
-    <color name="background_card">@color/md_grey_100</color>
+    <color name="background">#F3F4F4</color>
+    <color name="background_card">#FFFFFF</color>
     <color name="background_menu">@color/md_grey_200</color>
     <color name="background_prefs">#7fffffff</color>
 
@@ -120,4 +120,25 @@
     <color name="reviewContentText">#CC000000</color>
     <color name="reviewCardStroke">#16000000</color>
     <color name="reviewBadgeBg">#12000000</color>
+    <color name="ic_launcher_background">#F7F1E2</color>
+    <color name="splash_background">#FFFFFF</color>
+
+    <!-- Qingjian gold theme tokens -->
+    <color name="qj_gold">#C9A962</color>
+    <color name="qj_gold_deep">#A9853F</color>
+    <color name="qj_gold_soft">#F5EBD2</color>
+    <color name="qj_text_primary">#2B241B</color>
+    <color name="qj_text_regular">#13161A</color>
+    <color name="qj_text_secondary">#8A7E6C</color>
+    <color name="qj_text_tertiary">#9C9C9C</color>
+    <color name="qj_search_bg">#ECE3D3</color>
+    <color name="qj_search_line">#E3D8C4</color>
+    <color name="qj_search_hint">#B3A892</color>
+    <color name="qj_selected_text">#2B241B</color>
+    <color name="qj_line">#F1F1F1</color>
+    <!-- 青简：固定主题默认色（不随 values-night 变化，供 ThemeConfig.applyTheme 回退使用） -->
+    <color name="qj_day_bg">#F3F4F4</color>
+    <color name="qj_day_bottom">#FFFFFF</color>
+    <color name="qj_night_bg">#000000</color>
+    <color name="qj_night_bottom">#1F1F1F</color>
 </resources>

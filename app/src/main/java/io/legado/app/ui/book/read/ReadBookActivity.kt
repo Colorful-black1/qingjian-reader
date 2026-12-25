@@ -889,6 +889,8 @@ class ReadBookActivity : BaseReadBookActivity(),
         binding.readView.updateScrollReadPosition()
         scrolledBook = null
         ReadBook.saveRead()
+        // 青简：退出/切后台时结算本次阅读时长，保证「今日已读」与累计时长及时更新
+        ReadBook.upReadTime()
         ReadBook.cancelPreDownloadTask()
         unregisterReceiver(timeBatteryReceiver)
         upSystemUiVisibility()

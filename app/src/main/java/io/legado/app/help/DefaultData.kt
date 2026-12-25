@@ -2,6 +2,7 @@ package io.legado.app.help
 
 import io.legado.app.constant.AppConst
 import io.legado.app.data.appDb
+import io.legado.app.data.entities.BookSource
 import io.legado.app.data.entities.DictRule
 import io.legado.app.data.entities.HttpTTS
 import io.legado.app.data.entities.KeyboardAssist
@@ -23,8 +24,12 @@ import java.io.File
 object DefaultData {
 
     fun upVersion() {
-        if (LocalConfig.versionCode < AppConst.appInfo.versionCode) {
-            Coroutine.async {
+        val needUpVersion = LocalConfig.versionCode < AppConst.appInfo.versionCode
+        Coroutine.async {
+            // 青简：首次启动自动导入内置书源（1744 条，失败/删除后不会自动恢复）
+            runCatching { importDefaultBookSourcesIfEmpty() }
+                .onFailure { it.printOnDebug() }
+            if (needUpVersion) {
                 if (LocalConfig.needUpHttpTTS) {
                     importDefaultHttpTTS()
                 }
@@ -37,9 +42,9 @@ object DefaultData {
                 if (LocalConfig.needUpDictRule) {
                     importDefaultDictRules()
                 }
-            }.onError {
-                it.printOnDebug()
             }
+        }.onError {
+            it.printOnDebug()
         }
     }
 
@@ -109,6 +114,22 @@ object DefaultData {
                 .readBytes()
         )
         GSON.fromJsonArray<KeyboardAssist>(json).getOrThrow()
+    }
+
+    val bookSources: List<BookSource> by lazy {
+        val json = String(
+            appCtx.assets.open("defaultData${File.separator}bookSources.json")
+                .readBytes()
+        )
+        GSON.fromJsonArray<BookSource>(json).getOrDefault(emptyList())
+    }
+
+    fun importDefaultBookSourcesIfEmpty() {
+        if (appDb.bookSourceDao.allCount() > 0) return
+        val list = bookSources
+        if (list.isNotEmpty()) {
+            appDb.bookSourceDao.insert(*list.toTypedArray())
+        }
     }
 
     fun importDefaultHttpTTS() {

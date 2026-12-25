@@ -241,6 +241,11 @@
         <activity
             android:name=".ui.book.search.SearchActivity"
             android:launchMode="standard" />
+        <!-- 设置（青简） -->
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:launchMode="singleTop"
+            android:screenOrientation="behind" />
         <!-- 关于界面 -->
         <activity
             android:name=".ui.about.AboutActivity"

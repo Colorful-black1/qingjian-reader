@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="140dp"
+    android:viewportWidth="170"
+    android:viewportHeight="140">
+    <!-- 青简书架空态插画：书本 + 金色加号 -->
+    <path
+        android:fillAlpha="0.6"
+        android:fillColor="#E7DFD0"
+        android:pathData="M29,122 a56,9 0 1,0 112,0 a56,9 0 1,0 -112,0" />
+    <path
+        android:fillColor="#F1E7D2"
+        android:pathData="M37,66 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M49,66 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0"
+        android:strokeColor="#E4D5B7"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M85,55c-7,-6 -17,-8 -28,-8h-4v34h4c11,0 21,2 28,8 7,-6 17,-8 28,-8h4V47h-4c-11,0 -21,2 -28,8Z"
+        android:strokeColor="#B08D48"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M85,55v35"
+        android:strokeColor="#B08D48"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.6" />
+    <path
+        android:fillColor="#C9A962"
+        android:pathData="M104,98 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M118,91v14M111,98h14"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+</vector>

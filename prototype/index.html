@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C9A962">
+  <meta name="description" content="青简（com.qingjian.novel）UI 原型 —— 与最终成品完全一致的界面与交互规范">
+  <title>青简 · UI 原型（com.qingjian.novel）</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="stage">
+    <!-- 原型导航（仅桌面端展示，不属于成品 UI） -->
+    <aside class="proto-panel" aria-label="原型导航">
+      <div class="proto-brand">
+        <div class="proto-logo">青</div>
+        <div>
+          <h1>青简 · UI 原型</h1>
+          <p>com.qingjian.novel · Android</p>
+        </div>
+      </div>
+
+      <div class="proto-group">
+        <h2>主流程</h2>
+        <button type="button" data-jump="splash"><span>启动页</span><span class="k">01</span></button>
+        <button type="button" data-jump="home"><span>书城（首页）</span><span class="k">02</span></button>
+        <button type="button" data-jump="shelf"><span>书架</span><span class="k">03</span></button>
+        <button type="button" data-jump="my"><span>我的</span><span class="k">04</span></button>
+      </div>
+
+      <div class="proto-group">
+        <h2>阅读链路</h2>
+        <button type="button" data-jump="search"><span>搜索</span><span class="k">05</span></button>
+        <button type="button" data-jump="results"><span>搜索结果</span><span class="k">06</span></button>
+        <button type="button" data-jump="results-empty"><span>搜索结果 · 空态</span><span class="k">06b</span></button>
+        <button type="button" data-jump="detail"><span>书籍详情</span><span class="k">07</span></button>
+        <button type="button" data-jump="reader"><span>阅读器</span><span class="k">08</span></button>
+        <button type="button" data-jump="toc"><span>目录 / 书签</span><span class="k">09</span></button>
+      </div>
+
+      <div class="proto-group">
+        <h2>管理页面</h2>
+        <button type="button" data-jump="sources"><span>书源管理</span><span class="k">10</span></button>
+        <button type="button" data-jump="bookmarks"><span>我的书签</span><span class="k">11</span></button>
+        <button type="button" data-jump="records"><span>阅读记录</span><span class="k">12</span></button>
+        <button type="button" data-jump="rss"><span>订阅（RSS）</span><span class="k">13</span></button>
+        <button type="button" data-jump="replace"><span>替换净化</span><span class="k">14</span></button>
+        <button type="button" data-jump="settings"><span>设置</span><span class="k">15</span></button>
+      </div>
+
+      <div class="proto-group">
+        <h2>状态切换</h2>
+        <button type="button" data-jump="theme"><span>深色模式：开 / 关</span><span class="k">◐</span></button>
+        <button type="button" data-jump="empty-shelf"><span>书架空态</span><span class="k">∅</span></button>
+        <button type="button" data-jump="seed-shelf"><span>恢复示例书架</span><span class="k">↺</span></button>
+        <button type="button" data-jump="reset"><span>重置原型</span><span class="k">⟲</span></button>
+      </div>
+
+      <p class="proto-hint">
+        本原型的手机内 UI 与最终 App 完全一致（结构、配色、文案、交互）。<br>
+        直接点击手机内元素体验：切换男/女频、换一批、搜索、加入书架、点击阅读器中间呼出菜单、书源勾选/删除/检测失效等。<br>
+        Esc 返回上一页。
+      </p>
+    </aside>
+
+    <!-- 手机外框 -->
+    <div class="device" id="device">
+      <div id="app" data-theme="light"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

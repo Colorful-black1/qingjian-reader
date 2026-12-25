@@ -33,10 +33,9 @@ class ThemeBottomNavigationVIew(context: Context, attrs: AttributeSet) :
 
     /** menu id -> 默认矢量图标; applySkin(null) 时据此还原 */
     private val defaultIcons = mapOf(
-        R.id.menu_bookshelf to R.drawable.ic_bottom_books,
-        R.id.menu_discovery to R.drawable.ic_bottom_explore,
-        R.id.menu_rss to R.drawable.ic_bottom_rss_feed,
-        R.id.menu_my_config to R.drawable.ic_bottom_person,
+        R.id.menu_home to R.drawable.ic_tab_home,
+        R.id.menu_bookshelf to R.drawable.ic_tab_shelf,
+        R.id.menu_my_config to R.drawable.ic_tab_my,
     )
 
     init {

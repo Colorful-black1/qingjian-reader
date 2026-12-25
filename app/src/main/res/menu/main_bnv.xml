@@ -4,20 +4,16 @@
     tools:showIn="bottom_navigation_view">
 
     <item
+        android:id="@+id/menu_home"
+        android:icon="@drawable/ic_tab_home"
+        android:title="@string/tab_home" />
+    <item
         android:id="@+id/menu_bookshelf"
-        android:icon="@drawable/ic_bottom_books"
+        android:icon="@drawable/ic_tab_shelf"
         android:title="@string/bookshelf" />
     <item
-        android:id="@+id/menu_discovery"
-        android:icon="@drawable/ic_bottom_explore"
-        android:title="@string/discovery" />
-    <item
-        android:id="@+id/menu_rss"
-        android:icon="@drawable/ic_bottom_rss_feed"
-        android:title="@string/rss" />
-    <item
         android:id="@+id/menu_my_config"
-        android:icon="@drawable/ic_bottom_person"
+        android:icon="@drawable/ic_tab_my"
         android:title="@string/my" />
 
 </menu>

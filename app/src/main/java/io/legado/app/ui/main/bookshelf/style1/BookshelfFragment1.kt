@@ -2,19 +2,31 @@
 
 package io.legado.app.ui.main.bookshelf.style1
 
+import android.content.Context
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.SearchView
+import androidx.core.content.ContextCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentStatePagerAdapter
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.tabs.TabLayout
 import io.legado.app.R
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.Book
 import io.legado.app.data.entities.BookGroup
 import io.legado.app.databinding.FragmentBookshelf1Binding
+import io.legado.app.help.ReadTimeStats
 import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.primaryColor
@@ -25,8 +37,12 @@ import io.legado.app.ui.main.bookshelf.style1.books.BooksFragment
 import io.legado.app.utils.isCreated
 import io.legado.app.utils.setEdgeEffectColor
 import io.legado.app.utils.showDialogFragment
+import io.legado.app.utils.statusBarHeight
 import io.legado.app.utils.toastOnUi
 import io.legado.app.utils.viewbindingdelegate.viewBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.collections.set
 
 /**
@@ -45,7 +61,7 @@ class BookshelfFragment1() : BaseBookshelfFragment(R.layout.fragment_bookshelf1)
     private val binding by viewBinding(FragmentBookshelf1Binding::bind)
     private val adapter by lazy { TabFragmentPageAdapter(childFragmentManager) }
     private val tabLayout: TabLayout by lazy {
-        binding.titleBar.findViewById(R.id.tab_layout)
+        binding.tabLayout
     }
     private val bookGroups = mutableListOf<BookGroup>()
     private val fragmentMap = hashMapOf<Long, BooksFragment>()
@@ -59,10 +75,85 @@ class BookshelfFragment1() : BaseBookshelfFragment(R.layout.fragment_bookshelf1)
 
     override var onlyUpdateRead = false
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
-        setSupportToolbar(binding.titleBar.toolbar)
+        binding.shelfTopBar.updatePadding(top = requireContext().statusBarHeight)
+        binding.btnShelfSearch.setOnClickListener {
+            SearchActivity.start(requireContext(), null)
+        }
+        binding.btnShelfMore.setOnClickListener { showShelfMenu() }
         bindShelfHeader(binding.shelfHeader)
         initView()
         initBookGroupData()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (view != null) updateShelfStats()
+    }
+
+    private fun showShelfMenu() {
+        val popup = PopupMenu(requireContext(), binding.btnShelfMore)
+        popup.menuInflater.inflate(R.menu.main_bookshelf, popup.menu)
+        popup.setOnMenuItemClickListener { item ->
+            onCompatOptionsItemSelected(item)
+            true
+        }
+        popup.show()
+    }
+
+    private fun updateShelfStats() {
+        val context = context ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val (todayMillis, totalMillis) = withContext(Dispatchers.IO) {
+                val total = runCatching { appDb.readRecordDao.allTime }.getOrDefault(0L)
+                ReadTimeStats.todayMillis() to total
+            }
+            binding.tvShelfStats.text = formatShelfStats(
+                context,
+                (todayMillis / 60_000L).coerceAtLeast(0L),
+                (totalMillis / 60_000L).coerceAtLeast(0L)
+            )
+        }
+    }
+
+    private fun formatShelfStats(
+        context: Context,
+        todayMinutes: Long,
+        totalMinutes: Long
+    ): CharSequence {
+        val primary = ContextCompat.getColor(context, R.color.qj_text_primary)
+        val text = SpannableStringBuilder()
+        text.append("今日已读 ")
+        val todayStart = text.length
+        text.append(todayMinutes.toString())
+        text.setSpan(
+            RelativeSizeSpan(1.45f),
+            todayStart,
+            text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.setSpan(
+            StyleSpan(Typeface.BOLD),
+            todayStart,
+            text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.setSpan(
+            ForegroundColorSpan(primary),
+            todayStart,
+            text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.append(" 分钟  累计 ")
+        val totalStart = text.length
+        text.append(totalMinutes.toString())
+        text.setSpan(
+            ForegroundColorSpan(primary),
+            totalStart,
+            text.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        text.append(" 分钟")
+        return text
     }
 
     private val selectedGroup: BookGroup?
@@ -73,6 +164,10 @@ class BookshelfFragment1() : BaseBookshelfFragment(R.layout.fragment_bookshelf1)
         tabLayout.isTabIndicatorFullWidth = false
         tabLayout.tabMode = TabLayout.MODE_SCROLLABLE
         tabLayout.setSelectedTabIndicatorColor(requireContext().accentColor)
+        tabLayout.setTabTextColors(
+            ContextCompat.getColor(requireContext(), R.color.qj_text_secondary),
+            ContextCompat.getColor(requireContext(), R.color.qj_gold_deep)
+        )
         tabLayout.setupWithViewPager(binding.viewPagerBookshelf)
         binding.viewPagerBookshelf.offscreenPageLimit = 1
         binding.viewPagerBookshelf.adapter = adapter

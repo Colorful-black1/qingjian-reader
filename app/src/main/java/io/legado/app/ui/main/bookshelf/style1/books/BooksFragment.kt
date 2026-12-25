@@ -27,6 +27,7 @@ import io.legado.app.help.config.AppConfig
 import io.legado.app.lib.theme.accentColor
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.ui.book.info.BookInfoActivity
+import io.legado.app.ui.main.MainActivity
 import io.legado.app.ui.main.MainViewModel
 import io.legado.app.utils.cnCompare
 import io.legado.app.utils.flowWithLifecycleAndDatabaseChangeFirst
@@ -103,6 +104,9 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
         }
         initRecyclerView()
         upRecyclerData()
+        binding.btnEmptyAdd.setOnClickListener {
+            (activity as? MainActivity)?.openHomeTab()
+        }
     }
 
     private fun initRecyclerView() {
@@ -250,7 +254,7 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
                 if (spanCount >= 2) {
                     totalRows = if (itemCount % spanCount == 0) itemCount / spanCount else itemCount / spanCount + 1
                 }
-                binding.tvEmptyMsg.isGone = itemCount > 0
+                binding.emptyView.isGone = itemCount > 0
                 binding.refreshLayout.isEnabled = enableRefresh && itemCount > 0
                 booksAdapter.setItems(list)
                 delay(100)

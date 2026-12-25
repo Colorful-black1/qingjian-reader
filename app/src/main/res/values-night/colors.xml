@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">@color/md_blue_grey_600</color>
-    <color name="primaryDark">@color/md_blue_grey_700</color>
-    <color name="accent">@color/md_deep_orange_800</color>
+    <color name="primary">#C9A962</color>
+    <color name="primaryDark">#B08D48</color>
+    <color name="accent">#C9A962</color>
 
     <color name="disabled">@color/md_dark_disabled</color>
 
-    <color name="background">@color/md_grey_900</color>
-    <color name="background_card">@color/md_grey_850</color>
+    <color name="background">#000000</color>
+    <color name="background_card">#1F1F1F</color>
     <color name="background_menu">@color/md_grey_800</color>
     <color name="background_prefs">#10303030</color>
 
@@ -45,4 +45,18 @@
     <color name="reviewContentText">#E6FFFFFF</color>
     <color name="reviewCardStroke">#33FFFFFF</color>
     <color name="reviewBadgeBg">#26FFFFFF</color>
+
+    <!-- Qingjian gold theme tokens (night) -->
+    <color name="qj_gold">#C9A962</color>
+    <color name="qj_gold_deep">#D6B876</color>
+    <color name="qj_gold_soft">#2A2418</color>
+    <color name="qj_text_primary">#EDEDED</color>
+    <color name="qj_text_regular">#F1F1F1</color>
+    <color name="qj_text_secondary">#9D9D9D</color>
+    <color name="qj_text_tertiary">#7C7C7C</color>
+    <color name="qj_search_bg">#1F1D19</color>
+    <color name="qj_search_line">#2C2822</color>
+    <color name="qj_search_hint">#8E8676</color>
+    <color name="qj_selected_text">#2B241B</color>
+    <color name="qj_line">#2C2C2C</color>
 </resources>

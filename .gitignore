@@ -1,20 +1,45 @@
+# IDE / 系统
 *.iml
-.gradle
-local.properties
+.idea/
+.vscode/
 .DS_Store
+Thumbs.db
+
+# Gradle / Kotlin / Native 构建缓存
+.gradle/
+.kotlin/
 /build
 build/
-/captures
-.externalNativeBuild
-/release
-/tmp
-node_modules/
+**/build/
+/captures/
+.externalNativeBuild/
+.cxx
 /app/app
 /app/google
 /app/gradle.properties
+
+# 本地配置 / 签名 / 敏感文件（.github/workflows/legado.jks 为上游已跟踪文件）
+local.properties
+keystore.properties
+signing.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+google-services.json
+app/google-services.json
+
+# 构建日志与临时文件
+*.log
+*.log.*
+/tmp/
+
+# 安装包与发布产物
+*.apk
+*.aab
+/release/
+base.apk
+
+# Node
+node_modules/
 package-lock.json
-.idea/
-# Kotlin 2.0
-.kotlin/
-.cxx
-.vscode

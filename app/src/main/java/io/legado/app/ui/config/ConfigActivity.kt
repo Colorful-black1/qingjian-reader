@@ -17,7 +17,7 @@ import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
 import io.legado.app.databinding.ActivityConfigBinding
 import io.legado.app.lib.dialogs.selector
-import io.legado.app.ui.main.my.MyFragment.MyPreferenceFragment
+import io.legado.app.ui.settings.SettingsFragment
 import io.legado.app.utils.applyNavigationBarPadding
 import io.legado.app.utils.getPrefBoolean
 import io.legado.app.utils.observeEvent
@@ -50,7 +50,7 @@ class ConfigActivity : VMBaseActivity<ActivityConfigBinding, ConfigViewModel>() 
         if (tag == ConfigTag.MY_MORE) {
             if (selectedTag == null) {
                 supportFragmentManager.beginTransaction()
-                    .replace(R.id.configFrameLayout, MyPreferenceFragment(), tag)
+                    .replace(R.id.configFrameLayout, SettingsFragment(), tag)
                     .commit()
             }
             return

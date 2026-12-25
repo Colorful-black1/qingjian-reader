@@ -55,9 +55,8 @@ import io.legado.app.ui.association.ImportTxtTocRuleDialog
 import io.legado.app.ui.main.bookshelf.BaseBookshelfFragment
 import io.legado.app.ui.main.bookshelf.style1.BookshelfFragment1
 import io.legado.app.ui.main.bookshelf.style2.BookshelfFragment2
-import io.legado.app.ui.main.explore.ExploreFragment
+import io.legado.app.ui.main.home.HomeFragment
 import io.legado.app.ui.main.my.MyFragment
-import io.legado.app.ui.main.rss.RssFragment
 import io.legado.app.ui.widget.dialog.TextDialog
 import io.legado.app.ui.widget.text.BadgeView
 import io.legado.app.utils.clearClip
@@ -68,6 +67,7 @@ import io.legado.app.utils.imeHeight
 import io.legado.app.utils.navigationBarHeight
 import io.legado.app.utils.observeEvent
 import io.legado.app.utils.setEdgeEffectColor
+import io.legado.app.utils.setLightStatusBar
 import io.legado.app.utils.setOnApplyWindowInsetsListenerCompat
 import io.legado.app.utils.showDialogFragment
 import io.legado.app.utils.toastOnUi
@@ -91,24 +91,22 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     override val binding by viewBinding(ActivityMainBinding::inflate)
     override val viewModel by viewModels<MainViewModel>()
-    private val idBookshelf = 0
+    private val idHome = 0
+    private val idBookshelf = 1
     private val idBookshelf1 = 11
     private val idBookshelf2 = 12
-    private val idExplore = 1
-    private val idRss = 2
-    private val idMy = 3
+    private val idMy = 2
     private var exitTime: Long = 0
     private var bookshelfReselected: Long = 0
     private var exploreReselected: Long = 0
     private var pagePosition = 0
     private val fragmentMap = hashMapOf<Int, Fragment>()
-    private var bottomMenuCount = 4
+    private var bottomMenuCount = 3
     private val EXIT_INTERVAL = 2000L
-    private val realPositions = arrayOf(idBookshelf, idExplore, idRss, idMy)
+    private val realPositions = arrayOf(idHome, idBookshelf, idMy)
     private val menuIdToSlot = linkedMapOf(
+        R.id.menu_home to "home",
         R.id.menu_bookshelf to "bookshelf",
-        R.id.menu_discovery to "home",
-        R.id.menu_rss to "notes",
         R.id.menu_my_config to "settings",
     )
     private val adapter by lazy {
@@ -129,7 +127,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
                 binding.viewPagerMain.currentItem = 0
                 return@addCallback
             }
-            (fragmentMap[getFragmentId(0)] as? BookshelfFragment2)?.let {
+            (fragmentMap[getFragmentId(1)] as? BookshelfFragment2)?.let {
                 if (it.back()) {
                     return@addCallback
                 }
@@ -154,9 +152,10 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             if (!privacyPolicy()) return@launch
             //版本更新
             upVersion()
-            //设置本地密码
-            setLocalPassword()
-            notifyAppCrash()
+            //设置本地密码（青简不启用本地密码，保持无锁纯净体验）
+            //setLocalPassword()
+            //青简：不弹出 Legado 崩溃上报提示
+            //notifyAppCrash()
             //备份同步
             backupSync()
             //设置回调
@@ -176,6 +175,14 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             binding.viewPagerMain.postDelayed(3000) {
                 viewModel.postLoad()
             }
+        }
+    }
+
+    override fun setupSystemBar() {
+        super.setupSystemBar()
+        // 书城首页使用浅色头图：浅色主题下状态栏使用深色图标
+        if (!io.legado.app.help.config.ThemeConfig.isDarkTheme()) {
+            setLightStatusBar(true)
         }
     }
 
@@ -206,23 +213,18 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean = binding.run {
         when (item.itemId) {
-            R.id.menu_bookshelf -> {
+            R.id.menu_home -> {
                 viewPagerMain.setCurrentItem(0, false)
                 true
             }
 
-            R.id.menu_discovery -> {
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idExplore), false)
-                true
-            }
-
-            R.id.menu_rss -> {
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idRss), false)
+            R.id.menu_bookshelf -> {
+                viewPagerMain.setCurrentItem(1, false)
                 true
             }
 
             R.id.menu_my_config -> {
-                viewPagerMain.setCurrentItem(realPositions.indexOf(idMy), false)
+                viewPagerMain.setCurrentItem(2, false)
                 true
             }
 
@@ -232,19 +234,19 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
 
     override fun onNavigationItemReselected(item: MenuItem) {
         when (item.itemId) {
+            R.id.menu_home -> {
+                if (System.currentTimeMillis() - exploreReselected > 300) {
+                    exploreReselected = System.currentTimeMillis()
+                } else {
+                    (fragmentMap[getFragmentId(0)] as? HomeFragment)?.scrollToTop()
+                }
+            }
+
             R.id.menu_bookshelf -> {
                 if (System.currentTimeMillis() - bookshelfReselected > 300) {
                     bookshelfReselected = System.currentTimeMillis()
                 } else {
-                    (fragmentMap[getFragmentId(0)] as? BaseBookshelfFragment)?.gotoTop()
-                }
-            }
-
-            R.id.menu_discovery -> {
-                if (System.currentTimeMillis() - exploreReselected > 300) {
-                    exploreReselected = System.currentTimeMillis()
-                } else {
-                    (fragmentMap[1] as? ExploreFragment)?.compressExplore()
+                    (fragmentMap[getFragmentId(1)] as? BaseBookshelfFragment)?.gotoTop()
                 }
             }
         }
@@ -303,49 +305,10 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     /**
      * 版本更新日志
      */
+    // 版本记录（青简：不弹 Legado 帮助/更新日志/自动更新与上游下载提示）
     private suspend fun upVersion() = suspendCancellableCoroutine sc@{ block ->
-        if (LocalConfig.versionCode == appInfo.versionCode) {
-            if (AppConfig.autoUpdateVariant) {
-                if (LocalConfig.lastCheckUpdate + 24.hours.inWholeMilliseconds < System.currentTimeMillis()) {
-                    AppUpdate.gitHubUpdate.check(lifecycleScope)
-                        .onSuccess {
-                            if (isIgnoredAppUpdate(it.tagName, LocalConfig.ignoreUpdateVersion)) {
-                                return@onSuccess
-                            }
-                            if (supportFragmentManager.isStateSaved) return@onSuccess
-                            showDialogFragment(
-                                UpdateDialog(it)
-                            )
-                        }
-                    LocalConfig.lastCheckUpdate = System.currentTimeMillis()
-                }
-            }
-            block.resume(null)
-            return@sc
-        }
         LocalConfig.versionCode = appInfo.versionCode
-        if (LocalConfig.isFirstOpenApp) {
-            val help = String(assets.open("web/help/md/appHelp.md").readBytes())
-            val dialog = TextDialog(
-                getString(R.string.help),
-                help,
-                TextDialog.Mode.MD,
-                showToc = true,
-            )
-            dialog.setOnDismissListener {
-                block.resume(null)
-            }
-            showDialogFragment(dialog)
-        } else if (!BuildConfig.DEBUG) {
-            val log = String(assets.open("updateLog.md").readBytes())
-            val dialog = TextDialog(getString(R.string.update_log), log, TextDialog.Mode.MD)
-            dialog.setOnDismissListener {
-                block.resume(null)
-            }
-            showDialogFragment(dialog)
-        } else {
-            block.resume(null)
-        }
+        block.resume(null)
     }
 
     /**
@@ -438,7 +401,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
      * 如果重启太快fragment不会重建,这里更新一下书架的排序
      */
     override fun recreate() {
-        (fragmentMap[getFragmentId(0)] as? BaseBookshelfFragment)?.run {
+        (fragmentMap[getFragmentId(1)] as? BaseBookshelfFragment)?.run {
             upSort()
         }
         super.recreate()
@@ -447,7 +410,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     override fun observeLiveBus() {
         viewModel.onUpBooksLiveData.observe(this) {
             if (onUpBooksBadgeView == null) {
-                onUpBooksBadgeView = binding.bottomNavigationView.addBadgeView(0)
+                onUpBooksBadgeView = binding.bottomNavigationView.addBadgeView(1)
             }
             onUpBooksBadgeView!!.setBadgeCount(it)
         }
@@ -485,24 +448,15 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     }
 
     private fun upBottomMenu() {
-        val showDiscovery = AppConfig.showDiscovery
-        val showRss = AppConfig.showRSS
         binding.bottomNavigationView.menu.let { menu ->
-            menu.findItem(R.id.menu_discovery).isVisible = showDiscovery
-            menu.findItem(R.id.menu_rss).isVisible = showRss
+            menu.findItem(R.id.menu_home)?.isVisible = true
+            menu.findItem(R.id.menu_bookshelf)?.isVisible = true
+            menu.findItem(R.id.menu_my_config)?.isVisible = true
         }
-        var index = 0
-        if (showDiscovery) {
-            index++
-            realPositions[index] = idExplore
-        }
-        if (showRss) {
-            index++
-            realPositions[index] = idRss
-        }
-        index++
-        realPositions[index] = idMy
-        bottomMenuCount = index + 1
+        realPositions[0] = idHome
+        realPositions[1] = idBookshelf
+        realPositions[2] = idMy
+        bottomMenuCount = 3
         adapter.notifyDataSetChanged()
     }
 
@@ -607,18 +561,12 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
     }
 
     private fun upHomePage() {
-        when (AppConfig.defaultHomePage) {
-            "bookshelf" -> {}
-            "explore" -> if (AppConfig.showDiscovery) {
-                binding.viewPagerMain.setCurrentItem(realPositions.indexOf(idExplore), false)
-            }
+        // 青简：每次启动默认进入「书城」
+        binding.viewPagerMain.setCurrentItem(0, false)
+    }
 
-            "rss" -> if (AppConfig.showRSS) {
-                binding.viewPagerMain.setCurrentItem(realPositions.indexOf(idRss), false)
-            }
-
-            "my" -> binding.viewPagerMain.setCurrentItem(realPositions.indexOf(idMy), false)
-        }
+    fun openHomeTab() {
+        binding.viewPagerMain.setCurrentItem(0, false)
     }
 
     private fun getFragmentId(position: Int): Int {
@@ -652,8 +600,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             val fragmentId = getId(position)
             if ((fragmentId == idBookshelf1 && any is BookshelfFragment1)
                 || (fragmentId == idBookshelf2 && any is BookshelfFragment2)
-                || (fragmentId == idExplore && any is ExploreFragment)
-                || (fragmentId == idRss && any is RssFragment)
+                || (fragmentId == idHome && any is HomeFragment)
                 || (fragmentId == idMy && any is MyFragment)
             ) {
                 return POSITION_UNCHANGED
@@ -665,8 +612,7 @@ class MainActivity : VMBaseActivity<ActivityMainBinding, MainViewModel>(),
             return when (getId(position)) {
                 idBookshelf1 -> BookshelfFragment1(position)
                 idBookshelf2 -> BookshelfFragment2(position)
-                idExplore -> ExploreFragment(position)
-                idRss -> RssFragment(position)
+                idHome -> HomeFragment(position)
                 else -> MyFragment(position)
             }
         }
